@@ -1,0 +1,64 @@
+# Herdr workspace config — Apex Energy
+# Spins up 5 terminal panes, one per agent, pre-loaded with the agent's instruction file.
+#
+# Notes:
+# - "tool" = which AI CLI backs this agent. Two different tools satisfy the assignment requirement.
+# - "instructions" = file read into the agent's system prompt on launch.
+# - "watch" = folders the agent polls for new task files.
+
+workspace:
+  name: apex-energy
+  root: .
+
+agents:
+  - name: coordinator
+    role: Operations Manager
+    tool: claude-code
+    instructions: agents/00-coordinator.md
+    watch:
+      - incoming-orders/
+      - deliverables/
+      - qa-review/
+    writes:
+      - tasks/
+      - deliverables/final/
+
+  - name: inventory
+    role: Inventory Specialist
+    tool: claude-code
+    instructions: agents/01-inventory-specialist.md
+    watch:
+      - tasks/inventory/
+    writes:
+      - deliverables/inventory/
+
+  - name: fulfillment
+    role: Fulfillment Specialist
+    tool: codex
+    instructions: agents/02-fulfillment-specialist.md
+    watch:
+      - tasks/fulfillment/
+      - deliverables/inventory/
+    writes:
+      - deliverables/fulfillment/
+
+  - name: comms
+    role: Customer Communications Writer
+    tool: codex
+    instructions: agents/03-customer-comms-writer.md
+    watch:
+      - tasks/comms/
+      - deliverables/inventory/
+      - deliverables/fulfillment/
+    writes:
+      - deliverables/comms/
+
+  - name: qa
+    role: QA Reviewer
+    tool: claude-code
+    instructions: agents/04-qa-reviewer.md
+    watch:
+      - tasks/qa/
+      - deliverables/
+    writes:
+      - qa-review/
